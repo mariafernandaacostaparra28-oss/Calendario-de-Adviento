@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calendario de Adviento</title>
+<meta name="claude:search" content="Calendario de Adviento navideño del 24 al 31 de diciembre. Cada persona escribe un nombre y un día de nacimiento, y descubre un premio de consulta por día, que puede reclamar por WhatsApp. Estética de cuadros escoceses, papel crema y letra cursiva.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--v:#541029;--c:#f3eee2;--o:#c9a24a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 14px;font-family:'DM Serif Display',Georgia,serif;color:var(--v);background:repeating-linear-gradient(90deg,#0000 0 38px,#7a1f2a55 38px 50px,#0000 50px 68px,#c9a24a40 68px 71px,#0000 71px 90px),repeating-linear-gradient(0deg,#0000 0 38px,#7a1f2a55 38px 50px,#0000 50px 68px,#c9a24a40 68px 71px,#0000 71px 90px),#2c2420}
+main{max-width:430px;margin:auto;background:var(--c);border-radius:18px;padding:26px 18px;text-align:center;box-shadow:0 8px 30px #0008}
+h1{font:400 54px/1 'Pinyon Script',cursive;margin:0 0 12px}
+p{line-height:1.45;margin:10px 0}
+input,button{font:inherit;color:var(--v)}
+input{width:100%;margin:6px 0;padding:12px;font-size:17px;border:1px solid var(--o);border-radius:10px;background:#fff}
+.b{display:inline-block;text-decoration:none;background:var(--v);color:var(--c);border:0;border-radius:30px;padding:12px 26px;margin-top:10px;font-size:18px}
+#g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.r{aspect-ratio:1;border:0;border-radius:12px;font-size:40px;color:#fff;background:linear-gradient(90deg,#0000 43%,var(--o) 43% 57%,#0000 57%),linear-gradient(#0000 43%,var(--o) 43% 57%,#0000 57%),var(--v);text-shadow:0 1px 6px #000}
+.r:nth-child(even){background-color:#2f4a1c}
+.r.no{opacity:.45}
+#m{min-height:90px;border:2px dashed var(--v);border-radius:12px;padding:14px;font-size:19px}
+.l{background:none;border:0;text-decoration:underline;font-size:14px;margin-top:12px}
+small{display:block;font-size:13px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Tu Adviento</h1>
+<section id="f"><p>Ocho pequeños regalos para cerrar el año. Escribe tu nombre y el día en que naciste para recibir tu calendario.</p>
+<input id="n" placeholder="Tu nombre o apodo" autocomplete="off">
+<input id="d" type="number" min="1" max="31" inputmode="numeric" placeholder="Día de nacimiento (1 al 31)">
+<button class="b" id="ok">Ver mi calendario</button><p id="e"></p>
+<small>Tus datos solo se comparten si tú envías el mensaje para reclamar un premio.</small></section>
+<section id="s" hidden><p id="h"></p><div id="g"></div><div id="m" aria-live="polite">Toca el regalo de hoy.</div>
+<small>Premios personales, no canjeables por dinero ni acumulables en una misma sesión. Válidos hasta el 31 de enero de 2027.</small>
+</section>
+<p>Con cariño,<br>Psicóloga Mafer Acosta</p></main>
+<script>
+// Número de la asistente con código de país, solo dígitos (ej. 58424...)
+const TEL='584244413344';
+const R=["Una sesión online gratuita","10% de descuento en tu próxima sesión","30 minutos extra en tu próxima sesión","Un planificador de intenciones para 2027","Un material terapéutico de regalo","10% de descuento en una sesión presencial","10% de descuento en una sesión online","Una guía de autocuidado para enero"];
+const $=i=>document.getElementById(i),K='adviento2026',test=location.hash==='#prueba';
+function hash(t){let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return (h^h>>>13)>>>0}
+function show(n,d){
+ const seed=n.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'|'+Number(d);
+ const P=[...R];for(let i=7;i>0;i--){const j=hash(seed+'#'+i)%(i+1);[P[i],P[j]]=[P[j],P[i]]}
+ $('f').hidden=true;$('s').hidden=false;$('h').textContent='Para ti, '+n.trim();$('g').textContent='';
+ P.forEach((premio,i)=>{const day=24+i,b=document.createElement('button'),open=()=>test||new Date()>=new Date(2026,11,day);
+  b.className='r'+(open()?'':' no');b.textContent=day;b.setAttribute('aria-label','Regalo del '+day);
+  b.onclick=()=>{const ok=open(),m=$('m');b.classList.toggle('no',!ok);m.textContent=ok?day+' de diciembre. Tu premio: '+premio+'.':'Este regalo se abre el '+day+' de diciembre.';
+   if(ok){const c=document.createElement(TEL?'a':'p');c.className=TEL?'b':'';c.textContent=TEL?'Reclamar premio':'El botón para reclamar estará disponible pronto.';
+    if(TEL){c.href='https://wa.me/'+TEL+'?text='+encodeURIComponent('Hola, quiero reclamar mi premio del calendario de Adviento.\nNombre: '+n.trim()+'\nDía de nacimiento: '+d+'\nCasilla: '+day+' de diciembre\nPremio: '+premio);c.target='_blank';c.rel='noopener'}
+    m.append(document.createElement('br'),c)}
+   m.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  $('g').append(b)})}
+$('ok').onclick=()=>{const n=$('n').value,d=+$('d').value;if(!n.trim()||d<1||d>31){$('e').textContent='Escribe tu nombre y un día del 1 al 31.';return}
+ try{localStorage.setItem(K,JSON.stringify([n,d]))}catch(e){}show(n,d)};
+try{const v=JSON.parse(localStorage.getItem(K));if(v)show(v[0],v[1])}catch(e){}
+</script></body></html>
